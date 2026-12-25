@@ -1,0 +1,2 @@
+class ShortReview < SimpleReview
+end
