@@ -314,7 +314,8 @@ module CounterCulture
           # child in a Single Table Inheritance
           if model.column_names.include?('type') &&
              !model.descends_from_active_record?
-            joins_sql += " AND #{target_table_alias}.type IN ('#{model.name}')"
+            type_names = [model, *model.descendants].map { |klass| "'#{klass.name}'" }.join(', ')
+            joins_sql += " AND #{target_table_alias}.type IN (#{type_names})"
           end
           if polymorphic?
             # adds 'type' condition to JOIN clause if the current model is a

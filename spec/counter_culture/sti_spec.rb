@@ -71,4 +71,19 @@ RSpec.describe "CounterCulture STI" do
     expect(product.reviews_count).to eq(2)
     expect(product.simple_reviews_count).to eq(1)
   end
+
+  it "counts the records of subclasses when fixing the counter cache of an STI class" do
+    product = Product.create
+    SimpleReview.create :product_id => product.id
+    ShortReview.create :product_id => product.id
+    TwitterReview.create :product_id => product.id
+    expect(product.reload.simple_reviews_count).to eq(2)
+
+    expect(SimpleReview.counter_culture_fix_counts).to be_empty
+    expect(product.reload.simple_reviews_count).to eq(2)
+
+    product.update_column(:simple_reviews_count, 0)
+    SimpleReview.counter_culture_fix_counts
+    expect(product.reload.simple_reviews_count).to eq(2)
+  end
 end
